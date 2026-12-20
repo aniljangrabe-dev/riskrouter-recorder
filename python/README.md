@@ -78,3 +78,11 @@ journal is yours to keep and, where the law requires, to erase from.
 
 Source: https://github.com/aniljangrabe-dev/riskrouter-recorder. Licence: Apache-2.0 (`LICENSE`), like the verifiers,
 the conformance suite and the integration kit (https://github.com/aniljangrabe-dev/riskrouter-verify); the service itself is not licensed.
+
+## Further reading
+
+- How to prove a log was not altered (salted hashes, RFC 6962 Merkle trees, witnesses, time stamps, and their limits): https://riskrouter.eu/guide-prove-log-not-altered
+- Database log or tamper-evident ledger: https://riskrouter.eu/guide-database-log-vs-ledger
+- What the AI Act asks of your logs: https://riskrouter.eu/guide-ai-act-logs
+- DORA incident records: https://riskrouter.eu/guide-dora-incident-records
+- How long to keep AML records: https://riskrouter.eu/guide-aml-record-retention

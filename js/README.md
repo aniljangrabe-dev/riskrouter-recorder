@@ -173,3 +173,11 @@ folder you name with `--packs` (the copies in the public verifier repository wor
     RISKROUTER_API_KEY=rr_... npx -p riskrouter-recorder riskrouter-inspector --journal ./advice-files/.riskrouter-receipts/evidence-journal.jsonl \
       --from 2026-10-01 --to 2026-10-31 --chain folder:advice-files --title "Advice files, October 2026" --out ./inspector-2026-10
     npx -p riskrouter-recorder riskrouter-inspector verify ./inspector-2026-10
+
+## Further reading
+
+- How to prove a log was not altered (salted hashes, RFC 6962 Merkle trees, witnesses, time stamps, and their limits): https://riskrouter.eu/guide-prove-log-not-altered
+- Database log or tamper-evident ledger: https://riskrouter.eu/guide-database-log-vs-ledger
+- What the AI Act asks of your logs: https://riskrouter.eu/guide-ai-act-logs
+- DORA incident records: https://riskrouter.eu/guide-dora-incident-records
+- How long to keep AML records: https://riskrouter.eu/guide-aml-record-retention
