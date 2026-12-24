@@ -85,7 +85,8 @@ export function chainCoverage(bundle) {
 const labelOf = (r) => r.record_id || r.file_name || (r.table_ref ? `${r.table_ref} ${r.row_key}` : '') || r.source_ref || '';
 
 const HOW = [
-  'Each file in receipts/ is a receipt: a record, its salt and the log’s proof. Three ways to check one, none of which needs us:',
+  'Each file in receipts/ is a receipt: a record, its salt and the log’s proof. Four ways to check them, none of which needs us:',
+  '0. The whole folder at once: open https://riskrouter.eu/inspect and choose it. The page checks it in the browser; nothing is uploaded.',
   '1. Open https://riskrouter.eu/check, drop the receipt (and, for a file seal, the file itself). The page checks it in the browser; nothing is uploaded.',
   '2. Offline: python3 riskrouter_verify.py receipts/<n>.json --key signing-key.json  (the verifier is one file, standard library only:',
   '   https://riskrouter.eu/kit/verifier/riskrouter_verify.py, and at https://github.com/aniljangrabe-dev/riskrouter-verify).',
