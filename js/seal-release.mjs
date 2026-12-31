@@ -20,6 +20,7 @@
  *
  * Exit status: 0 when every file is recorded and has its receipt, 1 otherwise.
  */
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRecorder, digestFile } from './recorder.mjs';
@@ -108,6 +109,6 @@ async function main(argv) {
   process.exit(results.every((r) => r.recorded) ? 0 : 1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).catch((e) => { console.error(`seal-release: ${e.message}`); process.exit(1); });
 }

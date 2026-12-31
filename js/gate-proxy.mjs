@@ -22,6 +22,8 @@
  *
  * No dependencies. Apache-2.0, like the rest of recorders/.
  */
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { sealBeforeAct, GateClosed } from './gate.mjs';
@@ -87,7 +89,7 @@ export function createGateProxy({ recorder, upstream, systemRef, tool = null, ga
   });
 }
 
-if (process.argv[1] && process.argv[1].endsWith('gate-proxy.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const argv = process.argv.slice(2);
   const opt = (n) => { const i = argv.indexOf(n); return i === -1 ? undefined : argv[i + 1]; };
   if (!opt('--upstream') || !opt('--system-ref')) {

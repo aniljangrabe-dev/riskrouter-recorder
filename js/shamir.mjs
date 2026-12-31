@@ -24,6 +24,7 @@
  *
  * No dependencies. Apache-2.0, like the rest of recorders/.
  */
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { canonicalRecord, recordDigest, BUNDLE_FORMAT } from './recorder.mjs';
@@ -129,7 +130,7 @@ export async function rebuild(record, shareTexts, { api = 'https://api.riskroute
 
 /* ----------------------------------------------------------------- cli */
 
-if (process.argv[1] && process.argv[1].endsWith('shamir.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, ...argv] = process.argv.slice(2);
   const opt = (name) => { const i = argv.indexOf(name); return i === -1 ? undefined : argv[i + 1]; };
   const positional = argv.filter((a, i) => !a.startsWith('-') && !(i > 0 && argv[i - 1].startsWith('-')));

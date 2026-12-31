@@ -11,12 +11,13 @@
  *
  * Apache-2.0, like the rest of recorders/.
  */
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { verifyJournal } from './recorder.mjs';
 
 export { verifyJournal };
 
-if (process.argv[1] && process.argv[1].endsWith('journal.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, file, ...rest] = process.argv.slice(2);
   if (cmd !== 'verify' || !file) {
     console.error('usage: node journal.mjs verify <journal.jsonl> [--receipt <bundle.json> ...]');

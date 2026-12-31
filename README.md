@@ -49,8 +49,7 @@ there can never be deleted) or your own instance.
 | Python 3.8+ | `pip install riskrouter-recorder` | [`python/README.md`](python/README.md) |
 | Node 20+ | `npm install riskrouter-recorder` | [`js/README.md`](js/README.md) |
 
-The packages on PyPI and npm are 0.2.0, from October 2026. They have the recorder and the adapters, but not yet the
-journal check shown above: for that, use this repository until 0.3.0 is out.
+The journal check shown above needs version 0.3.0 or later. If the version you get is older, use this repository.
 
 Using GitHub Actions? This repository is also the **Seal a release with RiskRouter** action: one step seals
 each file of a release and leaves a receipt anyone can verify offline. See

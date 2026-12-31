@@ -20,6 +20,7 @@
  *
  * No dependencies. Apache-2.0, like the rest of recorders/.
  */
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
@@ -124,7 +125,7 @@ export function checkCredential(record, { bytes, sidecar = null }) {
 
 /* ----------------------------------------------------------------- cli */
 
-if (process.argv[1] && process.argv[1].endsWith('c2pa.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, ...argv] = process.argv.slice(2);
   const opt = (n) => { const i = argv.indexOf(n); return i === -1 ? undefined : argv[i + 1]; };
   const files = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--')));

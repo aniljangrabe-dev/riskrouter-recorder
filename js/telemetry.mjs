@@ -25,6 +25,7 @@
  * Only the record's salted digest reaches the log; the telemetry never leaves your archive.
  * Apache-2.0, like the rest of recorders/.
  */
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -169,7 +170,7 @@ export function checkSegment(record, bytes) {
     gaps.length ? { ok: `gaps present when it was sealed: ${gaps.map((s) => `${s.stream} missing ${s.missing}`).join('; ')}` } : { ok: 'no sequence gap when it was sealed' }];
 }
 
-if (process.argv[1] && process.argv[1].endsWith('telemetry.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, file, ...rest] = process.argv.slice(2);
   const opt = (n) => { const i = rest.indexOf(n); return i === -1 ? undefined : rest[i + 1]; };
   try {

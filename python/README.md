@@ -35,6 +35,24 @@ bundle = recorder.bundle(record_digest)   # what a supervisor checks offline
 recorder.close()                          # sends what is pending
 ```
 
+## The journal shows if anyone changed it (0.3.0)
+
+With no key, nothing is sent, and the journal is still a log you can check: every line is numbered and linked to the
+one before. Edit, remove, add or move a line and the check says which.
+
+```python
+recorder = Recorder(journal="evidence.jsonl")
+recorder.record({"kind": "ai.decision", "record_id": "req-1", "outcome": "refund"})
+recorder.checkpoint()         # fixes everything before it; its receipt belongs somewhere else
+```
+
+    python -m riskrouter_recorder.journal verify evidence.jsonl [--receipt checkpoint.json]
+
+A journal rebuilt from scratch looks intact on its own. A checkpoint's receipt kept elsewhere, or the checkpoint sealed
+in a log you do not control, is what shows it. Nothing here shows that what was written was true. Examples for
+LangChain, the OpenAI Agents SDK, OpenTelemetry and MCP, and a challenge to break it:
+https://github.com/aniljangrabe-dev/riskrouter-recorder.
+
 ## Files you keep elsewhere
 
 `digest_file(path)` returns the SHA-256 of a file read in chunks, for a record that names a file it does not

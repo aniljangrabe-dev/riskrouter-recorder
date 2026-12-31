@@ -19,6 +19,7 @@
  *
  *   node ringbuffer.mjs status <ring file>
  */
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -147,7 +148,7 @@ export function checkBatch(record, archived) {
     record.dropped_count ? { ok: `${record.dropped_count} reading(s) overwritten before they could be sealed, ${record.dropped_first_seq} to ${record.dropped_last_seq}, on the record since this batch` } : { ok: 'no reading was overwritten before this batch' }];
 }
 
-if (process.argv[1] && process.argv[1].endsWith('ringbuffer.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, file] = process.argv.slice(2);
   if (cmd !== 'status' || !file) { console.error('usage: node ringbuffer.mjs status <ring file>'); process.exit(2); }
   const r = openRing(file);

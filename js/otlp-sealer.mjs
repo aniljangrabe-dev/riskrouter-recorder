@@ -32,6 +32,8 @@
  * protobuf body is refused with 415 and a message saying so. Node 20 or later,
  * no dependencies.
  */
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { createRecorder } from './recorder.mjs';
@@ -172,7 +174,7 @@ function opt(name, fallback) {
   return i === -1 ? fallback : process.argv[i + 1];
 }
 
-if (process.argv[1] && process.argv[1].endsWith('otlp-sealer.mjs')) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const recorder = createRecorder({ journal: opt('--journal', 'evidence-journal.jsonl'), chain: opt('--chain', null) });
   const server = createSealer(recorder, { token: process.env.RISKROUTER_SEALER_TOKEN || null });
   const port = Number(opt('--port', 4319));

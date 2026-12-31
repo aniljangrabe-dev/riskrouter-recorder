@@ -33,6 +33,24 @@ const bundle = await recorder.bundle(record_digest);
 await recorder.close();   // sends what is pending
 ```
 
+## The journal shows if anyone changed it (0.3.0)
+
+With no key, nothing is sent, and the journal is still a log you can check: every line is numbered and linked to the
+one before. Edit, remove, add or move a line and the check says which.
+
+```js
+const recorder = createRecorder({ journal: './evidence.jsonl' });
+recorder.record({ kind: 'ai.decision', record_id: 'req-1', outcome: 'refund' });
+recorder.checkpoint();        // fixes everything before it; its receipt belongs somewhere else
+```
+
+    npx -p riskrouter-recorder riskrouter-journal verify evidence.jsonl [--receipt checkpoint.json]
+
+A journal rebuilt from scratch looks intact on its own. A checkpoint's receipt kept elsewhere, or the checkpoint sealed
+in a log you do not control, is what shows it. Nothing here shows that what was written was true. Examples for
+LangChain, the OpenAI Agents SDK, OpenTelemetry and MCP, and a challenge to break it:
+https://github.com/aniljangrabe-dev/riskrouter-recorder.
+
 ## Files you keep elsewhere
 
 A record can name a file it does not contain, such as a call recording (`mifid.call-recording`), an
