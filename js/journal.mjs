@@ -27,7 +27,14 @@ if (process.argv[1] && process.argv[1].endsWith('journal.mjs')) {
     if (rest[i] === '--receipt' && rest[i + 1]) receipts.push(JSON.parse(fs.readFileSync(rest[++i], 'utf8')));
     else { console.error(`unknown argument ${rest[i]}`); process.exit(2); }
   }
-  const { lines } = verifyJournal(fs.readFileSync(file, 'utf8'), { checkpoints: receipts });
+  // Read strictly: a byte that is not UTF-8 is a fault in the file, never quietly replaced.
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fs.readFileSync(file)); } catch (e) {
+    if (e.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') throw e;
+    console.log('FAIL  the journal is not valid UTF-8');
+    process.exit(1);
+  }
+  const { lines } = text ? verifyJournal(text, { checkpoints: receipts }) : { lines: [{ failed: 'the journal is empty' }] };
   for (const l of lines) console.log(l.failed ? `FAIL  ${l.failed}` : l.ok ? `OK    ${l.ok}` : `SKIP  ${l.skipped}`);
   process.exit(lines.some((l) => l.failed) ? 1 : 0);
 }

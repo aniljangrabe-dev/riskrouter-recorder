@@ -29,6 +29,8 @@ export const JOURNAL_LINE_PREFIX = 'riskrouter-journal-line|1|';
 export const CHECKPOINT_KIND = 'journal.checkpoint';
 export const BUNDLE_FORMAT = 'riskrouter-record-bundle|1';
 export const KIND = /^[a-z0-9][a-z0-9.-]{0,39}$/;
+// A salt as every recorder writes it. Checked, because reading hex loosely would let one salt be written many ways.
+const SALT = { test: (v) => typeof v === 'string' && /^(?:[0-9a-f]{2})+$/.test(v) };
 const RECORD_KEY = /^[a-z][a-z0-9_]{0,63}$/;
 const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
 const BATCH_MAX = 500;
@@ -209,6 +211,7 @@ export function verifyJournal(input, { checkpoints: receipts = [], disclosureSec
   let erased = 0;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
+    if (!l || typeof l !== 'object' || Array.isArray(l)) return fail(`line ${i + 1} is not an object`);
     if (chained) {
       if (l.n !== i) return fail(`line ${i + 1} is numbered ${l.n}, not ${i}: a line was removed, added or moved`);
       if (i > 0 && l.prev !== hashes[i - 1]) return fail(`line ${i + 1} does not follow from line ${i}: a line before it was changed`);
@@ -224,6 +227,7 @@ export function verifyJournal(input, { checkpoints: receipts = [], disclosureSec
       const hasRecord = 'record' in l, hasSalt = 'salt_hex' in l;
       if (!hasRecord && !hasSalt) { erased++; continue; }
       if (hasRecord !== hasSalt) return fail(`line ${i + 1} keeps a record without its salt, or a salt without its record`);
+      if (!SALT.test(l.salt_hex)) return fail(`line ${i + 1}: the salt is not whole bytes in lowercase hex`);
       let d;
       if (l.seal === 'fields' && !disclosureSecret) return fail(`line ${i + 1} is field-sealed: give the disclosure secret to check it`);
       try { d = recordDigest(l.salt_hex, l.seal === 'fields' ? sealedRecord(l.record, disclosureSecret) : l.record); } catch (e) { return fail(`line ${i + 1}: ${e.message}`); }
@@ -269,6 +273,7 @@ export function verifyJournal(input, { checkpoints: receipts = [], disclosureSec
     const r = b?.record;
     if (b?.format !== BUNDLE_FORMAT || r?.kind !== undefined && r.kind !== CHECKPOINT_KIND) return fail('a checkpoint receipt is not a record bundle of a checkpoint');
     let d;
+    if (!SALT.test(b.salt_hex)) return fail('a checkpoint receipt: the salt is not whole bytes in lowercase hex');
     try { d = recordDigest(b.salt_hex, r); } catch (e) { return fail(`a checkpoint receipt: ${e.message}`); }
     if (r.journal_id !== hdr.journal_id) return fail('a checkpoint receipt names another journal');
     if (!Number.isSafeInteger(r.n) || r.n < 0 || r.n > head.n || r.head !== hashes[r.n]) return fail(`the checkpoint sealed as ${d.slice(0, 16)}… names line ${r.n}, and this journal's line ${r.n} is not that one: the journal was rewritten or cut short`);

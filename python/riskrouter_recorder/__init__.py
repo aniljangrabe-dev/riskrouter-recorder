@@ -182,11 +182,16 @@ class _Journal:
         self.fh.close()
 
 
+def _is_salt(v):
+    """A salt as every recorder writes it. Checked, because reading hex loosely would let one salt be written many ways."""
+    return isinstance(v, str) and re.match(r"^(?:[0-9a-f]{2})+\Z", v) is not None
+
+
 def verify_journal(source, receipts=()):
     """Check a journal (a path, or its text): every line numbered in turn and linked to the one before,
     every record still giving its digest, every checkpoint naming a line this journal still has.
     Returns (ok, lines) where lines are ("OK"|"FAIL"|"SKIP", message)."""
-    text = source if ("\n" in source or source.startswith("{")) else open(source, "r", encoding="utf-8").read()
+    text = source if ("\n" in source or source.startswith("{")) else open(source, "r", encoding="utf-8", newline="").read()
     out = []
 
     def fail(m):
@@ -197,8 +202,8 @@ def verify_journal(source, receipts=()):
         return fail("the last line is cut short (no newline): the journal was truncated or is still being written")
     try:
         lines = [json.loads(l) for l in raw[:-1]]
-    except ValueError:
-        return fail("a line is not JSON")
+    except (ValueError, RecursionError):
+        return fail("a line is not JSON, or is nested too deep to read")
     hdr = lines[0] if lines and isinstance(lines[0], dict) else {}
     chained = hdr.get("format") == JOURNAL_FORMAT
     if not chained and hdr.get("format") != JOURNAL_FORMAT_V1:
@@ -233,6 +238,8 @@ def verify_journal(source, receipts=()):
                 continue
             if has_r != has_s:
                 return fail("line %d keeps a record without its salt, or a salt without its record" % (i + 1))
+            if not _is_salt(l["salt_hex"]):
+                return fail("line %d: the salt is not whole bytes in lowercase hex" % (i + 1))
             try:
                 got = record_digest(l["salt_hex"], l["record"])
             except (RecordError, ValueError, TypeError) as e:
@@ -284,6 +291,8 @@ def verify_journal(source, receipts=()):
         r = b.get("record") if isinstance(b, dict) else None
         if not isinstance(r, dict) or b.get("format") != BUNDLE_FORMAT or r.get("kind", CHECKPOINT_KIND) != CHECKPOINT_KIND:
             return fail("a checkpoint receipt is not a record bundle of a checkpoint")
+        if not _is_salt(b.get("salt_hex")):
+            return fail("a checkpoint receipt: the salt is not whole bytes in lowercase hex")
         try:
             d = record_digest(b.get("salt_hex"), r)
         except (RecordError, ValueError, TypeError) as e:

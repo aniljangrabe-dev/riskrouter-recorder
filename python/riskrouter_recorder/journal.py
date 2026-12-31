@@ -25,8 +25,14 @@ def main(argv=None):
         else:
             print("unknown argument %s" % rest[0], file=sys.stderr)
             return 2
-    with open(path, "r", encoding="utf-8") as fh:
-        ok, lines = verify_journal(fh.read(), receipts)
+    # Read as it is: line ends are not translated, and a byte that is not UTF-8 is a fault in the file.
+    try:
+        with open(path, "r", encoding="utf-8", newline="") as fh:
+            text = fh.read()
+    except UnicodeDecodeError:
+        print("FAIL  the journal is not valid UTF-8")
+        return 1
+    ok, lines = verify_journal(text, receipts) if text else (False, [("FAIL", "the journal is empty")])
     for status, message in lines:
         print("%-5s %s" % (status, message))
     return 0 if ok else 1

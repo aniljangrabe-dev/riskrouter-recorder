@@ -1,15 +1,56 @@
 # riskrouter-recorder
 
-Drop-in recorders for Python and Node, with no dependencies, that turn the decision logs you already keep into
-evidence. Each record and its salt stay in your own journal; only the record's salted SHA-256 and a short kind
-are sent to an evidence log, so that later anyone holding the record can check it was never changed. The log can
-be RiskRouter's (`https://api.riskrouter.eu`), your own instance, or none at all: with no key, nothing is sent and
-the journal keeps everything.
+**Prove what your AI agent did.** Keep each decision in a log on your own machine that shows if anyone changed it
+later. No account, no dependencies, and nothing leaves your machine unless you give it a key. Python and Node.
+
+```sh
+git clone --depth 1 https://github.com/aniljangrabe-dev/riskrouter-recorder && cd riskrouter-recorder
+node examples/quickstart.mjs          # or: python3 examples/quickstart.py
+```
+
+It records three decisions, then tries to change them, and shows what the check says each time:
+
+```
+2. One decision edited: "refuse" became "refund"
+  FAIL  line 3: the record no longer gives the digest it was journalled under; it was changed
+3. One decision removed
+  FAIL  line 3 is numbered 3, not 2: a line was removed, added or moved
+```
+
+It also shows the attack a file on its own cannot reveal (rebuilding the whole log), and what does reveal it: a
+receipt kept where the person editing the log cannot reach.
+
+**Then, in your own agent:** [LangChain](examples/langchain_agent.py) ·
+[OpenAI Agents SDK](examples/openai_agents.py) · [OpenTelemetry](examples/opentelemetry.mjs) ·
+[MCP](examples/mcp-client.mjs). Each runs as it is, without a model key ([`examples/`](examples/README.md)).
+
+**Think it can be fooled?** [Try to break this log](challenge/README.md). **Want to help?**
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## What it proves, and what it does not
+
+| | You need |
+| --- | --- |
+| Nobody edited, removed, added or moved a line without it showing | The journal |
+| Nobody rebuilt the whole journal, up to a checkpoint | The journal and that checkpoint's receipt, kept elsewhere |
+| The same, to somebody who does not trust you | The checkpoint sealed in a log you do not control |
+
+None of these shows that a decision was right, that what was written was true, or that every decision was recorded.
+
+The last row is the optional step. With a key, only a salted SHA-256 of each record and a short kind are sent to an
+evidence log: RiskRouter's (`https://api.riskrouter.eu`,
+[free sandbox key](https://riskrouter.eu/integrate?src=gh-recorder#get-a-key), no form and no email; what you seal
+there can never be deleted) or your own instance.
+
+## Install
 
 | | Install | Read |
 | --- | --- | --- |
 | Python 3.8+ | `pip install riskrouter-recorder` | [`python/README.md`](python/README.md) |
 | Node 20+ | `npm install riskrouter-recorder` | [`js/README.md`](js/README.md) |
+
+The packages on PyPI and npm are 0.2.0, from October 2026. They have the recorder and the adapters, but not yet the
+journal check shown above: for that, use this repository until 0.3.0 is out.
 
 Using GitHub Actions? This repository is also the **Seal a release with RiskRouter** action: one step seals
 each file of a release and leaves a receipt anyone can verify offline. See
@@ -104,7 +145,7 @@ are specified at https://riskrouter.eu/spec.
 
 This repository is an exact copy of `recorders/` in RiskRouter's own repository, which is private; a workflow
 copies every change here when it lands there. Issues are welcome here, and a pull request is read and, if accepted,
-applied at the source and copied back. Report a security problem as https://riskrouter.eu/security says, not in
+applied at the source and copied back, with you named as co-author ([`CONTRIBUTING.md`](CONTRIBUTING.md)). Report a security problem as https://riskrouter.eu/security says, not in
 an issue.
 
 Licence: Apache-2.0 ([`LICENSE`](LICENSE)), like the verifiers, the conformance suite and the integration kit. The

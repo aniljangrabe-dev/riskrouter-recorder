@@ -1,0 +1,10 @@
+{
+  "format": "riskrouter-record-bundle|1",
+  "record": {
+    "head": "a7bc648e4d999cfcca9e0d879a6eb24a665394f04a9351e0062029dd9e377a00",
+    "journal_id": "0721b675df6caed309ebe1312d5660fb",
+    "kind": "journal.checkpoint",
+    "n": 8
+  },
+  "salt_hex": "6c80ed988d0f0795dd702eecf24d6a2a"
+}
