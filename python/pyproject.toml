@@ -12,6 +12,15 @@ dependencies = []
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 
+keywords = ["ai-agents", "audit-log", "audit-trail", "tamper-evident", "agent-observability", "langchain", "openai-agents", "hermes-agent", "mcp", "opentelemetry", "ai-act", "hash-chain"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Logging",
+]
+
 [project.entry-points."hermes_agent.plugins"]
 riskrouter-recorder = "riskrouter_recorder.hermes"
 

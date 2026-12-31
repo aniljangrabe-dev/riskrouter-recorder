@@ -2,6 +2,7 @@
   "name": "riskrouter-recorder",
   "version": "0.4.0",
   "description": "Prove what your AI agent did: a tamper-evident log of its decisions on your own machine, with no account. Optionally seal salted digests in an evidence log.",
+  "keywords": ["ai-agents", "audit-log", "audit-trail", "tamper-evident", "agent-observability", "langchain", "openai-agents", "hermes-agent", "mcp", "opentelemetry", "ai-act", "hash-chain"],
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
