@@ -5,8 +5,6 @@ that shows if anyone changed it. No account, and nothing is sent unless you give
 
 ```sh
 pip install langchain "riskrouter-recorder>=0.4.0"
-# if pip finds no 0.4.0 yet:
-pip install langchain "git+https://github.com/aniljangrabe-dev/riskrouter-recorder#subdirectory=python"
 ```
 
 ```python
