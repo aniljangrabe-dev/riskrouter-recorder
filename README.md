@@ -20,7 +20,7 @@ It records three decisions, then tries to change them, and shows what the check 
 It also shows the attack a file on its own cannot reveal (rebuilding the whole log), and what does reveal it: a
 receipt kept where the person editing the log cannot reach.
 
-**Then, in your own agent:** [LangChain](examples/langchain_agent.py) ·
+**Then, in your own agent:** [LangChain](docs/langchain.md) · [Hermes Agent](docs/hermes.md) ·
 [OpenAI Agents SDK](examples/openai_agents.py) · [OpenTelemetry](examples/opentelemetry.mjs) ·
 [MCP](examples/mcp-client.mjs). Each runs as it is, without a model key ([`examples/`](examples/README.md)).
 
@@ -49,7 +49,7 @@ there can never be deleted) or your own instance.
 | Python 3.8+ | `pip install riskrouter-recorder` | [`python/README.md`](python/README.md) |
 | Node 20+ | `npm install riskrouter-recorder` | [`js/README.md`](js/README.md) |
 
-The journal check shown above needs version 0.3.0 or later. If the version you get is older, use this repository.
+The journal check shown above needs version 0.3.0 or later, and the LangChain middleware 0.4.0 (Python). If the version you get is older, use this repository.
 
 Using GitHub Actions? This repository is also the **Seal a release with RiskRouter** action: one step seals
 each file of a release and leaves a receipt anyone can verify offline. See
@@ -59,7 +59,7 @@ What is in them:
 
 - a recorder with a local journal, batching, retries and completeness chains;
 - a Python `logging` handler, a decorator (Python) or function wrapper (Node), and OpenTelemetry span processors;
-- agent adapters for LangChain and LangGraph and for the OpenAI Agents SDK: one record per run, with content
+- agent adapters for LangChain and LangGraph, the OpenAI Agents SDK and Hermes Agent: one record per run, with content
   digests, never content;
 - a local MCP server (Node, `riskrouter-recorder-mcp`) that gives any MCP client a `record_decision` tool. It
   records the agent's own statement of what it decided and marks every record so; it never returns a record or a

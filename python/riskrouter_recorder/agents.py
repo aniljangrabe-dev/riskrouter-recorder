@@ -93,7 +93,7 @@ class _Runs:
             else:
                 run["left_out"] += 1
 
-    def finish(self, run_id, error=None, ended_at=None, **extra):
+    def finish(self, run_id, error=None, ended_at=None, outcome=None, **extra):
         with self.lock:
             run = self.runs.pop(run_id, None)
         if run is None:
@@ -101,7 +101,7 @@ class _Runs:
         record = dict(self.fields)
         record.update(kind=self.kind, framework=self.framework, run_id=run["run_id"], name=run["name"],
                       started_at=run["started_at"], ended_at=ended_at or _now(),
-                      outcome="error" if error is not None else "completed", steps=run["steps"])
+                      outcome=outcome or ("error" if error is not None else "completed"), steps=run["steps"])
         if error is not None:
             record["error"] = _error_text(error)
         if run["left_out"]:

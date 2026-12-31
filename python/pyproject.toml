@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "riskrouter-recorder"
-version = "0.3.0"
+version = "0.4.0"
 description = "Prove what your AI agent did: a tamper-evident log of its decisions on your own machine, with no account. Optionally seal salted digests in an evidence log."
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = []
 license = "Apache-2.0"
 license-files = ["LICENSE"]
+
+[project.entry-points."hermes_agent.plugins"]
+riskrouter-recorder = "riskrouter_recorder.hermes"
 
 [project.urls]
 Specification = "https://riskrouter.eu/spec#records"

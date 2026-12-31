@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Makes this repository a Hermes Agent plugin: hermes plugins install aniljangrabe-dev/riskrouter-recorder --enable
+# The plugin itself is python/riskrouter_recorder/hermes.py.
+name: riskrouter-recorder
+version: 0.4.0
+description: "Keeps each turn's tool calls, as digests, in a local journal that shows if anyone changed it. Only listens; nothing leaves the machine without a key."
+author: RiskRouter
+kind: standalone
+provides_hooks:
+  - pre_llm_call
+  - post_tool_call
+  - post_llm_call
+  - on_session_end
+  - on_session_finalize
